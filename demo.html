@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Course Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            min-height: 100vh;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            display: none;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .filter-select {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .course-code {
+            font-size: 0.9rem;
+            color: #3498db;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #2c3e50;
+        }
+
+        .course-details {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .course-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .credits {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .spots {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .spots.limited {
+            color: #e74c3c;
+        }
+
+        .course-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .course-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .course-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .registration-page {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .course-header {
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .schedule-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .register-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .register-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .drop-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .drop-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .total-credits {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Log Display Styles */
+        .log-container {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 0.8rem 1rem;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .log-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .log-content {
+            padding: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .log-content.collapsed {
+            display: none;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .log-entry.info {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+        }
+
+        .log-entry.error {
+            background: #fdf2f2;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .log-entry.warning {
+            background: #fef9e7;
+            border-left: 4px solid #f39c12;
+        }
+
+        .log-timestamp {
+            color: #666;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+
+        .log-level {
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .log-message {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .nav-buttons {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-content">
+                <h1>🎓 University Course Registration</h1>
+                <div class="nav-buttons">
+                    <button class="nav-btn active" onclick="showPage('search')">Search Courses</button>
+                    <button class="nav-btn" onclick="showPage('schedule')">My Schedule</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Page -->
+        <div id="search" class="page active">
+            <div class="search-container">
+                <div class="search-bar">
+                    <button class="course-btn" style="margin-top: 1rem;" onclick="togglePlannerModal()">✨ AI Plan My Courses</button>
+                    <input type="text" class="search-input" placeholder="Search courses..." id="searchInput">
+                    <select class="filter-select" id="departmentFilter">
+                        <option value="">All Departments</option>
+                        <option value="CS">Computer Science</option>
+                        <option value="MATH">Mathematics</option>
+                        <option value="PHYS">Physics</option>
+                        <option value="ENG">English</option>
+                        <option value="HIST">History</option>
+                        <option value="BIOL">Biology</option>
+                        <option value="CHEM">Chemistry</option>
+                        <option value="PSYC">Psychology</option>
+                        <option value="ECON">Economics</option>
+                        <option value="ART">Art</option>
+                        <option value="MUS">Music</option>
+                        <option value="PHIL">Philosophy</option>
+                        <option value="POLI">Political Science</option>
+                        <option value="SOC">Sociology</option>
+                    </select>
+                    <select class="filter-select" id="creditsFilter">
+                        <option value="">All Credits</option>
+                        <option value="3">3 Credits</option>
+                        <option value="4">4 Credits</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="courses-grid" id="coursesGrid"></div>
+        </div>
+
+        <!-- Registration Page -->
+        <div id="registration" class="page">
+            <div class="registration-page">
+                <button class="back-btn" onclick="showPage('search')">← Back to Search</button>
+                <div class="success-message" id="successMessage">
+                    ✅ Successfully registered for the course!
+                </div>
+                <div id="registrationContent"></div>
+            </div>
+        </div>
+
+        <!-- Schedule Page -->
+        <div id="schedule" class="page">
+            <div class="total-credits" id="totalCredits">
+                Total Credits: 0
+            </div>
+            <div class="schedule-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Instructor</th>
+                            <th>Time</th>
+                            <th>Credits</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptySchedule">
+                    <div class="empty-icon">📚</div>
+                    <h3>No courses registered yet</h3>
+                    <p>Go to the search page to find and register for courses!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Planner Modal -->
+    <div id="aiPlannerModal" style="
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;">
+    <div style="
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        max-width: 700px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <h2 style="margin-bottom: 1rem; color: #2c3e50;">🎓 Plan My Courses with AI</h2>
+        <label>Major: <input type="text" id="aiMajor" class="search-input"></label><br><br>
+        <label>Difficulty Level for Major Courses: 
+            <select id="aiDifficulty" class="filter-select">
+                <option value="">Any</option>
+                <option value="100level">100 level</option>
+                <option value="200level">200 level</option>
+                <option value="300level">300 level</option>
+            </select>
+        </label><br><br>
+        <label>Fields of Interest in Your Major: <input type="text" id="aiInterest" class="search-input"></label><br><br>
+        <label>Career Goal: <input type="text" id="aiGoal" class="search-input"></label><br><br>
+        <label>Distribution Requirement: <input type="text" id="aiDistribution" class="search-input"></label><br><br>
+        <button class="course-btn" onclick="generateAIPlan()">Generate Plan</button>
+        <button class="back-btn" onclick="togglePlannerModal()" style="margin-left: 1rem;">Cancel</button>
+
+        <div id="aiPlanOutput" style="margin-top: 1.5rem;"></div>
+    </div>
+    </div>
+
+    <script>
+        // Sample course data
+        const courses = [
+        {
+    "id": 1,
+    "code": "MATH 101",
+    "title": "College Algebra",
+    "department": "MATH",
+    "instructor": "Dr. Anderson",
+    "time": "MWF 9:00-9:50 AM",
+    "credits": 3,
+    "spots": 15,
+    "maxSpots": 35,
+    "description": "Fundamental algebraic concepts including polynomials, rational functions, and exponential functions."
+  },
+  {
+    "id": 2,
+    "code": "ENGL 101",
+    "title": "Composition I",
+    "department": "ENGL",
+    "instructor": "Prof. Williams",
+    "time": "TTh 11:00-12:30 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 25,
+    "description": "Introduction to academic writing with emphasis on critical thinking and research skills."
+  },
+  {
+    "id": 3,
+    "code": "CHEM 110",
+    "title": "General Chemistry I",
+    "department": "CHEM",
+    "instructor": "Dr. Johnson",
+    "time": "MWF 8:00-8:50 AM",
+    "credits": 4,
+    "spots": 18,
+    "maxSpots": 30,
+    "description": "Fundamental principles of chemistry including atomic structure, bonding, and stoichiometry."
+  },
+  {
+    "id": 4,
+    "code": "HIST 150",
+    "title": "World History I",
+    "department": "HIST",
+    "instructor": "Prof. Davis",
+    "time": "TTh 2:00-3:30 PM",
+    "credits": 3,
+    "spots": 28,
+    "maxSpots": 40,
+    "description": "Survey of world civilizations from ancient times to 1500 CE."
+  },
+  {
+    "id": 5,
+    "code": "BIOL 101",
+    "title": "Introduction to Biology",
+    "department": "BIOL",
+    "instructor": "Dr. Miller",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 32,
+    "description": "Basic principles of biology including cell structure, genetics, and evolution."
+  },
+  {
+    "id": 6,
+    "code": "PHYS 101",
+    "title": "General Physics I",
+    "department": "PHYS",
+    "instructor": "Prof. Brown",
+    "time": "TTh 10:00-11:30 AM",
+    "credits": 4,
+    "spots": 20,
+    "maxSpots": 40,
+    "description": "Introduction to mechanics, thermodynamics, and wave motion with laboratory component."
+  },
+  {
+    "id": 7,
+    "code": "PSYC 101",
+    "title": "Introduction to Psychology",
+    "department": "PSYC",
+    "instructor": "Dr. Wilson",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 3,
+    "spots": 35,
+    "maxSpots": 50,
+    "description": "Overview of psychological principles, research methods, and major areas of study."
+  },
+  {
+    "id": 8,
+    "code": "ECON 201",
+    "title": "Microeconomics",
+    "department": "ECON",
+    "instructor": "Prof. Taylor",
+    "time": "TTh 9:00-10:30 AM",
+    "credits": 3,
+    "spots": 30,
+    "maxSpots": 45,
+    "description": "Analysis of individual consumer and firm behavior in market economies."
+  },
+  {
+    "id": 9,
+    "code": "SPAN 101",
+    "title": "Elementary Spanish I",
+    "department": "SPAN",
+    "instructor": "Prof. Garcia",
+    "time": "MWF 8:00-8:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 20,
+    "description": "Introduction to Spanish language and culture with emphasis on speaking and listening."
+  },
+  {
+    "id": 10,
+    "code": "COMP 115",
+    "title": "Introduction to Programming",
+    "department": "COMP",
+    "instructor": "Dr. Lee",
+    "time": "MWF 2:00-2:50 PM",
+    "credits": 3,
+    "spots": 24,
+    "maxSpots": 28,
+    "description": "Fundamentals of computer programming using Python with problem-solving techniques."
+  },
+  {
+    "id": 11,
+    "code": "ART 101",
+    "title": "Introduction to Art",
+    "department": "ART",
+    "instructor": "Prof. Martinez",
+    "time": "TTh 1:00-2:30 PM",
+    "credits": 3,
+    "spots": 18,
+    "maxSpots": 25,
+    "description": "Survey of art history and appreciation from ancient to contemporary periods."
+  },
+  {
+    "id": 12,
+    "code": "MUSC 100",
+    "title": "Music Appreciation",
+    "department": "MUSC",
+    "instructor": "Dr. Clark",
+    "time": "MWF 3:00-3:50 PM",
+    "credits": 3,
+    "spots": 32,
+    "maxSpots": 40,
+    "description": "Introduction to classical and contemporary music with listening and analysis components."
+  },
+  {
+    "id": 13,
+    "code": "PHIL 101",
+    "title": "Introduction to Philosophy",
+    "department": "PHIL",
+    "instructor": "Prof. Rodriguez",
+    "time": "TTh 3:30-5:00 PM",
+    "credits": 3,
+    "spots": 20,
+    "maxSpots": 30,
+    "description": "Exploration of fundamental philosophical questions about reality, knowledge, and ethics."
+  },
+  {
+    "id": 14,
+    "code": "SOCI 101",
+    "title": "Introduction to Sociology",
+    "department": "SOCI",
+    "instructor": "Dr. Thompson",
+    "time": "MWF 12:00-12:50 PM",
+    "credits": 3,
+    "spots": 26,
+    "maxSpots": 35,
+    "description": "Study of social structures, institutions, and processes in human societies."
+  },
+  {
+    "id": 15,
+    "code": "POLS 101",
+    "title": "American Government",
+    "department": "POLS",
+    "instructor": "Prof. White",
+    "time": "TTh 8:00-9:30 AM",
+    "credits": 3,
+    "spots": 28,
+    "maxSpots": 40,
+    "description": "Structure and function of American political institutions and processes."
+  },
+  {
+    "id": 16,
+    "code": "MATH 121",
+    "title": "Calculus I",
+    "department": "MATH",
+    "instructor": "Dr. Harris",
+    "time": "MWF 10:00-10:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 18,
+    "description": "Limits, derivatives, and applications of differential calculus."
+  },
+  {
+    "id": 17,
+    "code": "ENGL 102",
+    "title": "Composition II",
+    "department": "ENGL",
+    "instructor": "Prof. Lewis",
+    "time": "TTh 12:30-2:00 PM",
+    "credits": 3,
+    "spots": 19,
+    "maxSpots": 25,
+    "description": "Advanced writing skills with focus on argumentative and research-based essays."
+  },
+  {
+    "id": 18,
+    "code": "CHEM 111",
+    "title": "General Chemistry II",
+    "department": "CHEM",
+    "instructor": "Dr. Walker",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 4,
+    "spots": 16,
+    "maxSpots": 30,
+    "description": "Continuation of general chemistry covering kinetics, equilibrium, and thermodynamics."
+  },
+  {
+    "id": 19,
+    "code": "HIST 151",
+    "title": "World History II",
+    "department": "HIST",
+    "instructor": "Prof. Hall",
+    "time": "TTh 3:30-5:00 PM",
+    "credits": 3,
+    "spots": 24,
+    "maxSpots": 40,
+    "description": "Survey of world civilizations from 1500 CE to present day."
+  },
+  {
+    "id": 20,
+    "code": "BIOL 102",
+    "title": "Biology II",
+    "department": "BIOL",
+    "instructor": "Dr. Young",
+    "time": "MWF 2:00-2:50 PM",
+    "credits": 4,
+    "spots": 21,
+    "maxSpots": 32,
+    "description": "Advanced biological concepts including ecology, evolution, and biodiversity."
+  },
+  {
+    "id": 21,
+    "code": "NURS 101",
+    "title": "Fundamentals of Nursing",
+    "department": "NURS",
+    "instructor": "Prof. Johnson",
+    "time": "MWF 8:00-10:00 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 24,
+    "description": "Basic nursing concepts, patient care, and clinical skills with laboratory practice."
+  },
+  {
+    "id": 22,
+    "code": "BUS 101",
+    "title": "Introduction to Business",
+    "department": "BUS",
+    "instructor": "Prof. Adams",
+    "time": "TTh 11:00-12:30 PM",
+    "credits": 3,
+    "spots": 32,
+    "maxSpots": 45,
+    "description": "Overview of business principles, management, marketing, and entrepreneurship."
+  },
+  {
+    "id": 23,
+    "code": "COMM 101",
+    "title": "Public Speaking",
+    "department": "COMM",
+    "instructor": "Dr. Roberts",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 22,
+    "description": "Development of oral communication skills and presentation techniques."
+  },
+  {
+    "id": 24,
+    "code": "KINE 101",
+    "title": "Introduction to Kinesiology",
+    "department": "KINE",
+    "instructor": "Prof. Davis",
+    "time": "TTh 9:00-10:30 AM",
+    "credits": 3,
+    "spots": 18,
+    "maxSpots": 30,
+    "description": "Study of human movement, exercise science, and physical activity."
+  },
+  {
+    "id": 25,
+    "code": "GEOL 101",
+    "title": "Physical Geology",
+    "department": "GEOL",
+    "instructor": "Dr. Martinez",
+    "time": "MWF 10:00-10:50 AM",
+    "credits": 4,
+    "spots": 25,
+    "maxSpots": 35,
+    "description": "Earth materials, processes, and structures with field work component."
+  },
+  {
+    "id": 26,
+    "code": "FREN 101",
+    "title": "Elementary French I",
+    "department": "FREN",
+    "instructor": "Prof. Dubois",
+    "time": "MWF 9:00-9:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 18,
+    "description": "Introduction to French language and francophone cultures."
+  },
+  {
+    "id": 27,
+    "code": "ANTH 101",
+    "title": "Cultural Anthropology",
+    "department": "ANTH",
+    "instructor": "Dr. Wilson",
+    "time": "TTh 2:00-3:30 PM",
+    "credits": 3,
+    "spots": 22,
+    "maxSpots": 35,
+    "description": "Study of human cultures, societies, and cross-cultural comparison."
+  },
+  {
+    "id": 28,
+    "code": "ASTR 101",
+    "title": "Introduction to Astronomy",
+    "department": "ASTR",
+    "instructor": "Prof. Clarke",
+    "time": "MWF 3:00-3:50 PM",
+    "credits": 3,
+    "spots": 28,
+    "maxSpots": 40,
+    "description": "Solar system, stars, galaxies, and cosmology with observatory sessions."
+  },
+  {
+    "id": 29,
+    "code": "STAT 101",
+    "title": "Elementary Statistics",
+    "department": "STAT",
+    "instructor": "Dr. Taylor",
+    "time": "TTh 1:00-2:30 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 30,
+    "description": "Descriptive statistics, probability, and statistical inference."
+  },
+  {
+    "id": 30,
+    "code": "RELI 101",
+    "title": "World Religions",
+    "department": "RELI",
+    "instructor": "Prof. Patel",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 3,
+    "spots": 24,
+    "maxSpots": 35,
+    "description": "Comparative study of major world religions and spiritual traditions."
+  },
+  {
+    "id": 31,
+    "code": "THEA 101",
+    "title": "Introduction to Theater",
+    "department": "THEA",
+    "instructor": "Prof. Morgan",
+    "time": "TTh 4:00-5:30 PM",
+    "credits": 3,
+    "spots": 16,
+    "maxSpots": 25,
+    "description": "Theater history, dramatic literature, and performance fundamentals."
+  },
+  {
+    "id": 32,
+    "code": "GEOG 101",
+    "title": "Physical Geography",
+    "department": "GEOG",
+    "instructor": "Dr. Thompson",
+    "time": "MWF 2:00-2:50 PM",
+    "credits": 3,
+    "spots": 20,
+    "maxSpots": 35,
+    "description": "Earth's physical systems including climate, landforms, and ecosystems."
+  },
+  {
+    "id": 33,
+    "code": "NUTR 101",
+    "title": "Introduction to Nutrition",
+    "department": "NUTR",
+    "instructor": "Prof. Green",
+    "time": "TTh 10:00-11:30 AM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 28,
+    "description": "Basic principles of human nutrition and dietary planning."
+  },
+  {
+    "id": 34,
+    "code": "CRIM 101",
+    "title": "Introduction to Criminology",
+    "department": "CRIM",
+    "instructor": "Dr. Foster",
+    "time": "MWF 12:00-12:50 PM",
+    "credits": 3,
+    "spots": 26,
+    "maxSpots": 40,
+    "description": "Crime causation, criminal behavior, and criminal justice systems."
+  },
+  {
+    "id": 35,
+    "code": "JOUR 101",
+    "title": "Introduction to Journalism",
+    "department": "JOUR",
+    "instructor": "Prof. Baker",
+    "time": "TTh 1:30-3:00 PM",
+    "credits": 3,
+    "spots": 19,
+    "maxSpots": 25,
+    "description": "News writing, reporting techniques, and media ethics."
+  },
+  {
+    "id": 36,
+    "code": "ARCH 101",
+    "title": "Introduction to Architecture",
+    "department": "ARCH",
+    "instructor": "Prof. Wright",
+    "time": "MWF 10:00-11:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 20,
+    "description": "Architectural design principles, history, and drawing techniques."
+  },
+  {
+    "id": 37,
+    "code": "ENGR 101",
+    "title": "Introduction to Engineering",
+    "department": "ENGR",
+    "instructor": "Dr. Peterson",
+    "time": "TTh 9:00-10:30 AM",
+    "credits": 3,
+    "spots": 22,
+    "maxSpots": 30,
+    "description": "Engineering disciplines, problem-solving, and design process."
+  },
+  {
+    "id": 38,
+    "code": "WOMS 101",
+    "title": "Introduction to Women's Studies",
+    "department": "WOMS",
+    "instructor": "Prof. Rodriguez",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 3,
+    "spots": 18,
+    "maxSpots": 25,
+    "description": "Gender studies, feminist theory, and women's experiences across cultures."
+  },
+  {
+    "id": 39,
+    "code": "FILM 101",
+    "title": "Introduction to Film Studies",
+    "department": "FILM",
+    "instructor": "Prof. Stevens",
+    "time": "TTh 2:30-4:00 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 30,
+    "description": "Film history, analysis, and cinematic techniques with screenings."
+  },
+  {
+    "id": 40,
+    "code": "ENVS 101",
+    "title": "Environmental Science",
+    "department": "ENVS",
+    "instructor": "Dr. Parker",
+    "time": "MWF 9:00-9:50 AM",
+    "credits": 4,
+    "spots": 27,
+    "maxSpots": 35,
+    "description": "Environmental systems, pollution, and sustainability with field studies."
+  },
+  {
+    "id": 41,
+    "code": "ITAL 101",
+    "title": "Elementary Italian I",
+    "department": "ITAL",
+    "instructor": "Prof. Rossi",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 4,
+    "spots": 12,
+    "maxSpots": 16,
+    "description": "Introduction to Italian language and culture with conversational practice."
+  },
+  {
+    "id": 42,
+    "code": "DSGN 101",
+    "title": "Introduction to Design",
+    "department": "DSGN",
+    "instructor": "Prof. Chen",
+    "time": "TTh 11:00-12:30 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 18,
+    "description": "Design principles, visual communication, and creative problem-solving."
+  },
+  {
+    "id": 43,
+    "code": "ARAB 101",
+    "title": "Elementary Arabic I",
+    "department": "ARAB",
+    "instructor": "Prof. Al-Rashid",
+    "time": "MWF 2:00-2:50 PM",
+    "credits": 4,
+    "spots": 8,
+    "maxSpots": 15,
+    "description": "Introduction to Modern Standard Arabic with writing and speaking skills."
+  },
+  {
+    "id": 44,
+    "code": "DANC 101",
+    "title": "Introduction to Dance",
+    "department": "DANC",
+    "instructor": "Prof. Williams",
+    "time": "TTh 3:30-5:00 PM",
+    "credits": 3,
+    "spots": 14,
+    "maxSpots": 20,
+    "description": "Dance history, movement fundamentals, and choreography basics."
+  },
+  {
+    "id": 45,
+    "code": "GERM 101",
+    "title": "Elementary German I",
+    "department": "GERM",
+    "instructor": "Prof. Mueller",
+    "time": "MWF 10:00-10:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 18,
+    "description": "Introduction to German language and Germanic cultures."
+  },
+  {
+    "id": 46,
+    "code": "JAPN 101",
+    "title": "Elementary Japanese I",
+    "department": "JAPN",
+    "instructor": "Prof. Tanaka",
+    "time": "MWF 12:00-12:50 PM",
+    "credits": 4,
+    "spots": 16,
+    "maxSpots": 20,
+    "description": "Introduction to Japanese language including hiragana, katakana, and basic kanji."
+  },
+  {
+    "id": 47,
+    "code": "LATI 101",
+    "title": "Elementary Latin I",
+    "department": "LATI",
+    "instructor": "Prof. Marcus",
+    "time": "TTh 1:00-2:30 PM",
+    "credits": 3,
+    "spots": 11,
+    "maxSpots": 15,
+    "description": "Classical Latin grammar, vocabulary, and Roman culture."
+  },
+  {
+    "id": 48,
+    "code": "CHIN 101",
+    "title": "Elementary Chinese I",
+    "department": "CHIN",
+    "instructor": "Prof. Li",
+    "time": "MWF 8:00-8:50 AM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 18,
+    "description": "Introduction to Mandarin Chinese with focus on pronunciation and basic characters."
+  },
+  {
+    "id": 49,
+    "code": "EDUC 101",
+    "title": "Introduction to Education",
+    "department": "EDUC",
+    "instructor": "Prof. Anderson",
+    "time": "TTh 10:00-11:30 AM",
+    "credits": 3,
+    "spots": 28,
+    "maxSpots": 35,
+    "description": "Educational theory, teaching methods, and classroom management."
+  },
+  {
+    "id": 50,
+    "code": "SWRK 101",
+    "title": "Introduction to Social Work",
+    "department": "SWRK",
+    "instructor": "Dr. Garcia",
+    "time": "MWF 3:00-3:50 PM",
+    "credits": 3,
+    "spots": 21,
+    "maxSpots": 30,
+    "description": "Social work profession, human services, and community intervention."
+  },
+  {
+    "id": 51,
+    "code": "RUSS 101",
+    "title": "Elementary Russian I",
+    "department": "RUSS",
+    "instructor": "Prof. Petrov",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 16,
+    "description": "Introduction to Russian language, Cyrillic alphabet, and culture."
+  },
+  {
+    "id": 52,
+    "code": "PORT 101",
+    "title": "Elementary Portuguese I",
+    "department": "PORT",
+    "instructor": "Prof. Santos",
+    "time": "TTh 2:00-3:30 PM",
+    "credits": 4,
+    "spots": 9,
+    "maxSpots": 15,
+    "description": "Introduction to Portuguese language and Lusophone cultures."
+  },
+  {
+    "id": 53,
+    "code": "KORE 101",
+    "title": "Elementary Korean I",
+    "department": "KORE",
+    "instructor": "Prof. Kim",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 4,
+    "spots": 13,
+    "maxSpots": 18,
+    "description": "Introduction to Korean language including Hangul writing system."
+  },
+  {
+    "id": 54,
+    "code": "HEBR 101",
+    "title": "Elementary Hebrew I",
+    "department": "HEBR",
+    "instructor": "Prof. Cohen",
+    "time": "TTh 11:30-1:00 PM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 12,
+    "description": "Modern Hebrew language and Israeli culture."
+  },
+  {
+    "id": 55,
+    "code": "LING 101",
+    "title": "Introduction to Linguistics",
+    "department": "LING",
+    "instructor": "Dr. Johnson",
+    "time": "MWF 2:00-2:50 PM",
+    "credits": 3,
+    "spots": 24,
+    "maxSpots": 30,
+    "description": "Language structure, phonetics, syntax, and sociolinguistics."
+  },
+  {
+    "id": 56,
+    "code": "MATH 122",
+    "title": "Calculus II",
+    "department": "MATH",
+    "instructor": "Dr. Mitchell",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 4,
+    "spots": 19,
+    "maxSpots": 30,
+    "description": "Integration techniques, applications of integrals, and infinite series."
+  },
+  {
+    "id": 57,
+    "code": "MATH 223",
+    "title": "Calculus III",
+    "department": "MATH",
+    "instructor": "Dr. Kelly",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 4,
+    "spots": 0,
+    "maxSpots": 28,
+    "description": "Multivariable calculus including partial derivatives and multiple integrals."
+  },
+  {
+    "id": 58,
+    "code": "MATH 201",
+    "title": "Linear Algebra",
+    "department": "MATH",
+    "instructor": "Dr. Reed",
+    "time": "MWF 9:00-9:50 AM",
+    "credits": 3,
+    "spots": 17,
+    "maxSpots": 25,
+    "description": "Vector spaces, matrices, linear transformations, and eigenvalues with applications."
+  },
+  {
+    "id": 59,
+    "code": "MATH 301",
+    "title": "Abstract Algebra",
+    "department": "MATH",
+    "instructor": "Dr. Wilson",
+    "time": "TTh 1:00-2:30 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 20,
+    "description": "Groups, rings, fields, and abstract mathematical structures."
+  },
+  {
+    "id": 60,
+    "code": "MATH 302",
+    "title": "Real Analysis",
+    "department": "MATH",
+    "instructor": "Prof. Davis",
+    "time": "MWF 10:00-10:50 AM",
+    "credits": 3,
+    "spots": 12,
+    "maxSpots": 18,
+    "description": "Rigorous study of limits, continuity, differentiation, and integration."
+  },
+  {
+    "id": 61,
+    "code": "COMP 210",
+    "title": "Data Structures",
+    "department": "COMP",
+    "instructor": "Dr. Green",
+    "time": "MWF 1:00-1:50 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 28,
+    "description": "Study of fundamental data structures and algorithms with implementation in Java."
+  },
+  {
+    "id": 62,
+    "code": "COMP 225",
+    "title": "Computer Systems",
+    "department": "COMP",
+    "instructor": "Dr. Edwards",
+    "time": "MWF 3:00-3:50 PM",
+    "credits": 3,
+    "spots": 19,
+    "maxSpots": 25,
+    "description": "Computer architecture, assembly language, and operating system fundamentals."
+  },
+  {
+    "id": 63,
+    "code": "COMP 310",
+    "title": "Database Systems",
+    "department": "COMP",
+    "instructor": "Dr. Peterson",
+    "time": "MWF 10:00-10:50 AM",
+    "credits": 3,
+    "spots": 22,
+    "maxSpots": 28,
+    "description": "Design and implementation of database systems with SQL and data modeling."
+  },
+  {
+    "id": 64,
+    "code": "COMP 320",
+    "title": "Software Engineering",
+    "department": "COMP",
+    "instructor": "Prof. Taylor",
+    "time": "TTh 2:00-3:30 PM",
+    "credits": 3,
+    "spots": 0,
+    "maxSpots": 25,
+    "description": "Software development methodologies, project management, and team collaboration."
+  },
+  {
+    "id": 65,
+    "code": "COMP 330",
+    "title": "Algorithms",
+    "department": "COMP",
+    "instructor": "Dr. Chang",
+    "time": "MWF 11:00-11:50 AM",
+    "credits": 3,
+    "spots": 16,
+    "maxSpots": 22,
+    "description": "Algorithm design, analysis, and complexity theory."
+  },
+  {
+    "id": 66,
+    "code": "PHYS 102",
+    "title": "General Physics II",
+    "department": "PHYS",
+    "instructor": "Prof. King",
+    "time": "TTh 11:30-1:00 PM",
+    "credits": 4,
+    "spots": 18,
+    "maxSpots": 40,
+    "description": "Electricity, magnetism, optics, and modern physics with laboratory work."
+  },
+  {
+    "id": 67,
+    "code": "PHYS 201",
+    "title": "Classical Mechanics",
+    "department": "PHYS",
+    "instructor": "Prof. Campbell",
+    "time": "TTh 1:00-2:30 PM",
+    "credits": 3,
+    "spots": 14,
+    "maxSpots": 25,
+    "description": "Advanced treatment of Newtonian mechanics."
+  },
+    {
+      "id": 68,
+      "code": "COMP 240",
+      "title": "Web Development",
+      "department": "COMP",
+      "instructor": "Dr. Rodriguez",
+      "time": "TTh 3:30-5:00 PM",
+      "credits": 3,
+      "spots": 8,
+      "maxSpots": 20,
+      "description": "HTML, CSS, JavaScript, and modern web frameworks for front-end and back-end development."
+    },
+    {
+      "id": 69,
+      "code": "COMP 250",
+      "title": "Computer Graphics",
+      "department": "COMP",
+      "instructor": "Prof. Zhang",
+      "time": "MWF 2:00-2:50 PM",
+      "credits": 3,
+      "spots": 12,
+      "maxSpots": 24,
+      "description": "2D and 3D graphics programming, rendering techniques, and interactive visualizations."
+    },
+    {
+      "id": 70,
+      "code": "COMP 260",
+      "title": "Computer Networks",
+      "department": "COMP",
+      "instructor": "Dr. Williams",
+      "time": "TTh 9:00-10:30 AM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 25,
+      "description": "Network protocols, internet architecture, and distributed computing fundamentals."
+    },
+    {
+      "id": 71,
+      "code": "COMP 270",
+      "title": "Introduction to AI",
+      "department": "COMP",
+      "instructor": "Dr. Kumar",
+      "time": "MWF 1:00-1:50 PM",
+      "credits": 3,
+      "spots": 15,
+      "maxSpots": 22,
+      "description": "Search algorithms, machine learning basics, and artificial intelligence applications."
+    },
+    {
+      "id": 72,
+      "code": "COMP 280",
+      "title": "Cybersecurity Fundamentals",
+      "department": "COMP",
+      "instructor": "Prof. Johnson",
+      "time": "TTh 11:00-12:30 PM",
+      "credits": 3,
+      "spots": 18,
+      "maxSpots": 30,
+      "description": "Information security principles, cryptography basics, and network security."
+    },
+    {
+      "id": 73,
+      "code": "COMP 290",
+      "title": "Mobile App Development",
+      "department": "COMP",
+      "instructor": "Dr. Patel",
+      "time": "MWF 3:00-3:50 PM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 28,
+      "description": "iOS and Android development using modern frameworks and design principles."
+    },
+    {
+      "id": 74,
+      "code": "MATH 241",
+      "title": "Differential Equations",
+      "department": "MATH",
+      "instructor": "Dr. Anderson",
+      "time": "MWF 10:00-10:50 AM",
+      "credits": 3,
+      "spots": 22,
+      "maxSpots": 30,
+      "description": "First and second-order differential equations with applications."
+    },
+    {
+      "id": 75,
+      "code": "MATH 271",
+      "title": "Discrete Mathematics",
+      "department": "MATH",
+      "instructor": "Prof. Clark",
+      "time": "TTh 11:00-12:30 PM",
+      "credits": 3,
+      "spots": 18,
+      "maxSpots": 28,
+      "description": "Logic, set theory, combinatorics, and mathematical reasoning."
+    },
+    {
+      "id": 76,
+      "code": "MATH 281",
+      "title": "Probability and Statistics",
+      "department": "MATH",
+      "instructor": "Dr. White",
+      "time": "MWF 11:00-11:50 AM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 25,
+      "description": "Probability distributions, statistical inference, and hypothesis testing."
+    },
+    {
+      "id": 77,
+      "code": "CHEM 201",
+      "title": "Organic Chemistry I",
+      "department": "CHEM",
+      "instructor": "Dr. Foster",
+      "time": "MWF 9:00-9:50 AM",
+      "credits": 4,
+      "spots": 14,
+      "maxSpots": 32,
+      "description": "Structure, bonding, and reactions of organic compounds with laboratory work."
+    },
+    {
+      "id": 78,
+      "code": "CHEM 202",
+      "title": "Organic Chemistry II",
+      "department": "CHEM",
+      "instructor": "Dr. Baker",
+      "time": "MWF 10:00-10:50 AM",
+      "credits": 4,
+      "spots": 0,
+      "maxSpots": 28,
+      "description": "Advanced organic reactions, synthesis, and spectroscopy techniques."
+    },
+    {
+      "id": 79,
+      "code": "BIOL 201",
+      "title": "Cell Biology",
+      "department": "BIOL",
+      "instructor": "Dr. Adams",
+      "time": "TTh 10:00-11:30 AM",
+      "credits": 4,
+      "spots": 19,
+      "maxSpots": 30,
+      "description": "Cellular structure, metabolism, and molecular processes with microscopy lab."
+    },
+    {
+      "id": 80,
+      "code": "BIOL 210",
+      "title": "Genetics",
+      "department": "BIOL",
+      "instructor": "Prof. Chen",
+      "time": "MWF 1:00-1:50 PM",
+      "credits": 4,
+      "spots": 16,
+      "maxSpots": 28,
+      "description": "Heredity, gene expression, and molecular genetics with laboratory analysis."
+    },
+    {
+      "id": 81,
+      "code": "BIOL 220",
+      "title": "Ecology",
+      "department": "BIOL",
+      "instructor": "Dr. Green",
+      "time": "TTh 2:00-3:30 PM",
+      "credits": 4,
+      "spots": 0,
+      "maxSpots": 24,
+      "description": "Population dynamics, community interactions, and ecosystem processes."
+    },
+    {
+      "id": 82,
+      "code": "PSYC 201",
+      "title": "Research Methods in Psychology",
+      "department": "PSYC",
+      "instructor": "Dr. Martinez",
+      "time": "MWF 11:00-11:50 AM",
+      "credits": 3,
+      "spots": 22,
+      "maxSpots": 35,
+      "description": "Experimental design, statistical analysis, and research ethics in psychology."
+    },
+    {
+      "id": 83,
+      "code": "PSYC 210",
+      "title": "Developmental Psychology",
+      "department": "PSYC",
+      "instructor": "Prof. Wright",
+      "time": "TTh 1:00-2:30 PM",
+      "credits": 3,
+      "spots": 28,
+      "maxSpots": 40,
+      "description": "Human development from infancy through adulthood across multiple domains."
+    },
+    {
+      "id": 84,
+      "code": "PSYC 230",
+      "title": "Abnormal Psychology",
+      "department": "PSYC",
+      "instructor": "Dr. Lopez",
+      "time": "MWF 2:00-2:50 PM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 38,
+      "description": "Mental health disorders, diagnostic criteria, and treatment approaches."
+    },
+    {
+      "id": 85,
+      "code": "ECON 202",
+      "title": "Macroeconomics",
+      "department": "ECON",
+      "instructor": "Prof. Smith",
+      "time": "TTh 11:00-12:30 PM",
+      "credits": 3,
+      "spots": 35,
+      "maxSpots": 45,
+      "description": "National income, monetary policy, fiscal policy, and economic growth."
+    },
+    {
+      "id": 86,
+      "code": "ECON 210",
+      "title": "International Economics",
+      "department": "ECON",
+      "instructor": "Dr. Kim",
+      "time": "MWF 10:00-10:50 AM",
+      "credits": 3,
+      "spots": 26,
+      "maxSpots": 35,
+      "description": "Trade theory, exchange rates, and global economic policies."
+    },
+    {
+      "id": 87,
+      "code": "BUS 201",
+      "title": "Financial Accounting",
+      "department": "BUS",
+      "instructor": "Prof. Davis",
+      "time": "TTh 9:00-10:30 AM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 40,
+      "description": "Financial statements, accounting principles, and business transaction analysis."
+    },
+    {
+      "id": 88,
+      "code": "BUS 210",
+      "title": "Marketing Principles",
+      "department": "BUS",
+      "instructor": "Dr. Wilson",
+      "time": "MWF 12:00-12:50 PM",
+      "credits": 3,
+      "spots": 31,
+      "maxSpots": 42,
+      "description": "Consumer behavior, market research, and marketing strategy development."
+    },
+    {
+      "id": 89,
+      "code": "BUS 220",
+      "title": "Operations Management",
+      "department": "BUS",
+      "instructor": "Prof. Thompson",
+      "time": "TTh 2:00-3:30 PM",
+      "credits": 3,
+      "spots": 18,
+      "maxSpots": 30,
+      "description": "Production planning, quality control, and supply chain management."
+    },
+    {
+      "id": 90,
+      "code": "ENGL 201",
+      "title": "American Literature I",
+      "department": "ENGL",
+      "instructor": "Prof. Garcia",
+      "time": "MWF 9:00-9:50 AM",
+      "credits": 3,
+      "spots": 24,
+      "maxSpots": 30,
+      "description": "Survey of American literature from colonial period to Civil War."
+    },
+    {
+      "id": 91,
+      "code": "ENGL 202",
+      "title": "American Literature II",
+      "department": "ENGL",
+      "instructor": "Prof. Miller",
+      "time": "MWF 1:00-1:50 PM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 28,
+      "description": "American literature from Reconstruction to contemporary period."
+    },
+    {
+      "id": 92,
+      "code": "ENGL 210",
+      "title": "World Literature",
+      "department": "ENGL",
+      "instructor": "Dr. Patel",
+      "time": "TTh 10:00-11:30 AM",
+      "credits": 3,
+      "spots": 20,
+      "maxSpots": 32,
+      "description": "Literary works from diverse global cultures and historical periods."
+    },
+    {
+      "id": 93,
+      "code": "HIST 201",
+      "title": "American History I",
+      "department": "HIST",
+      "instructor": "Prof. Johnson",
+      "time": "MWF 11:00-11:50 AM",
+      "credits": 3,
+      "spots": 29,
+      "maxSpots": 40,
+      "description": "American history from colonial settlement through Civil War and Reconstruction."
+    },
+    {
+      "id": 94,
+      "code": "HIST 202",
+      "title": "American History II",
+      "department": "HIST",
+      "instructor": "Dr. Brown",
+      "time": "TTh 1:00-2:30 PM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 38,
+      "description": "Modern American history from industrialization to present day."
+    },
+    {
+      "id": 95,
+      "code": "HIST 220",
+      "title": "European History",
+      "department": "HIST",
+      "instructor": "Prof. Clarke",
+      "time": "MWF 2:00-2:50 PM",
+      "credits": 3,
+      "spots": 25,
+      "maxSpots": 35,
+      "description": "Major developments in European civilization from Renaissance to modern era."
+    },
+    {
+      "id": 96,
+      "code": "PHYS 201",
+      "title": "Modern Physics",
+      "department": "PHYS",
+      "instructor": "Dr. Lee",
+      "time": "TTh 11:30-1:00 PM",
+      "credits": 4,
+      "spots": 12,
+      "maxSpots": 25,
+      "description": "Quantum mechanics, relativity, atomic structure, and nuclear physics."
+    },
+    {
+      "id": 97,
+      "code": "NURS 201",
+      "title": "Pharmacology for Nurses",
+      "department": "NURS",
+      "instructor": "Prof. Rodriguez",
+      "time": "MWF 10:00-11:50 AM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 28,
+      "description": "Drug classifications, mechanisms of action, and safe medication administration."
+    },
+    {
+      "id": 98,
+      "code": "NURS 210",
+      "title": "Medical-Surgical Nursing",
+      "department": "NURS",
+      "instructor": "Dr. White",
+      "time": "TTh 8:00-11:00 AM",
+      "credits": 5,
+      "spots": 16,
+      "maxSpots": 24,
+      "description": "Adult health nursing care with clinical practice in hospital settings."
+    },
+    {
+      "id": 99,
+      "code": "EDUC 201",
+      "title": "Educational Psychology",
+      "department": "EDUC",
+      "instructor": "Prof. Taylor",
+      "time": "MWF 12:00-12:50 PM",
+      "credits": 3,
+      "spots": 22,
+      "maxSpots": 32,
+      "description": "Learning theories, cognitive development, and classroom applications."
+    },
+    {
+      "id": 100,
+      "code": "EDUC 210",
+      "title": "Curriculum and Instruction",
+      "department": "EDUC",
+      "instructor": "Dr. Anderson",
+      "time": "TTh 2:30-4:00 PM",
+      "credits": 3,
+      "spots": 0,
+      "maxSpots": 26,
+      "description": "Instructional design, lesson planning, and assessment strategies for K-12 education."
+    },
+      {
+        "id": 101,
+        "code": "ACCT 201",
+        "title": "Principles of Accounting I",
+        "department": "ACCT",
+        "instructor": "Prof. Morgan",
+        "time": "TTh 9:00-10:30 AM",
+        "credits": 3,
+        "spots": 25,
+        "maxSpots": 35,
+        "description": "Fundamental accounting principles, financial statements, and basic bookkeeping."
+      },
+      {
+        "id": 102,
+        "code": "ACCT 202",
+        "title": "Principles of Accounting II",
+        "department": "ACCT",
+        "instructor": "Dr. Evans",
+        "time": "MWF 11:00-11:50 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 30,
+        "description": "Managerial accounting, cost analysis, and budgeting for business decisions."
+      },
+      {
+        "id": 103,
+        "code": "CHEM 301",
+        "title": "Physical Chemistry",
+        "department": "CHEM",
+        "instructor": "Dr. Stevens",
+        "time": "MWF 1:00-1:50 PM",
+        "credits": 4,
+        "spots": 12,
+        "maxSpots": 20,
+        "description": "Thermodynamics, kinetics, and quantum mechanics applied to chemical systems."
+      },
+      {
+        "id": 104,
+        "code": "CHEM 310",
+        "title": "Analytical Chemistry",
+        "department": "CHEM",
+        "instructor": "Prof. Kumar",
+        "time": "TTh 2:00-3:30 PM",
+        "credits": 4,
+        "spots": 16,
+        "maxSpots": 24,
+        "description": "Quantitative analysis techniques including spectroscopy and chromatography."
+      },
+      {
+        "id": 105,
+        "code": "BIOL 301",
+        "title": "Microbiology",
+        "department": "BIOL",
+        "instructor": "Dr. Zhang",
+        "time": "MWF 9:00-9:50 AM",
+        "credits": 4,
+        "spots": 0,
+        "maxSpots": 28,
+        "description": "Study of microorganisms including bacteria, viruses, and fungi with laboratory work."
+      },
+      {
+        "id": 106,
+        "code": "BIOL 310",
+        "title": "Biochemistry",
+        "department": "BIOL",
+        "instructor": "Prof. Walsh",
+        "time": "TTh 10:00-11:30 AM",
+        "credits": 4,
+        "spots": 18,
+        "maxSpots": 25,
+        "description": "Chemical processes within living organisms and biomolecular structure."
+      },
+      {
+        "id": 107,
+        "code": "PHYS 301",
+        "title": "Thermodynamics",
+        "department": "PHYS",
+        "instructor": "Dr. Parker",
+        "time": "MWF 2:00-2:50 PM",
+        "credits": 3,
+        "spots": 14,
+        "maxSpots": 22,
+        "description": "Statistical mechanics, heat engines, and thermal properties of matter."
+      },
+      {
+        "id": 108,
+        "code": "PHYS 310",
+        "title": "Quantum Mechanics",
+        "department": "PHYS",
+        "instructor": "Prof. Chen",
+        "time": "TTh 1:00-2:30 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 18,
+        "description": "Wave mechanics, operators, and applications to atomic and molecular systems."
+      },
+      {
+        "id": 109,
+        "code": "NURS 301",
+        "title": "Pediatric Nursing",
+        "department": "NURS",
+        "instructor": "Prof. Martinez",
+        "time": "MWF 8:00-10:00 AM",
+        "credits": 4,
+        "spots": 12,
+        "maxSpots": 20,
+        "description": "Nursing care for infants, children, and adolescents with clinical practice."
+      },
+      {
+        "id": 110,
+        "code": "NURS 310",
+        "title": "Mental Health Nursing",
+        "department": "NURS",
+        "instructor": "Dr. Thompson",
+        "time": "TTh 9:00-12:00 PM",
+        "credits": 5,
+        "spots": 0,
+        "maxSpots": 18,
+        "description": "Psychiatric nursing principles and therapeutic interventions with practicum."
+      },
+      {
+        "id": 111,
+        "code": "ENGR 201",
+        "title": "Statics",
+        "department": "ENGR",
+        "instructor": "Dr. Wilson",
+        "time": "MWF 10:00-10:50 AM",
+        "credits": 3,
+        "spots": 20,
+        "maxSpots": 30,
+        "description": "Analysis of forces and moments in static equilibrium of engineering structures."
+      },
+      {
+        "id": 112,
+        "code": "ENGR 210",
+        "title": "Dynamics",
+        "department": "ENGR",
+        "instructor": "Prof. Adams",
+        "time": "TTh 11:00-12:30 PM",
+        "credits": 3,
+        "spots": 16,
+        "maxSpots": 28,
+        "description": "Kinematics and kinetics of particles and rigid bodies in motion."
+      },
+      {
+        "id": 113,
+        "code": "ENGR 220",
+        "title": "Materials Science",
+        "department": "ENGR",
+        "instructor": "Dr. Foster",
+        "time": "MWF 1:00-1:50 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 25,
+        "description": "Properties, structure, and behavior of engineering materials."
+      },
+      {
+        "id": 114,
+        "code": "ARCH 201",
+        "title": "Architectural Design I",
+        "department": "ARCH",
+        "instructor": "Prof. Clarke",
+        "time": "MWF 2:00-4:50 PM",
+        "credits": 5,
+        "spots": 8,
+        "maxSpots": 15,
+        "description": "Fundamental design principles and studio practice in architecture."
+      },
+      {
+        "id": 115,
+        "code": "ARCH 210",
+        "title": "Building Systems",
+        "department": "ARCH",
+        "instructor": "Dr. Roberts",
+        "time": "TTh 1:30-3:00 PM",
+        "credits": 3,
+        "spots": 12,
+        "maxSpots": 18,
+        "description": "Structural, mechanical, and electrical systems in building design."
+      },
+      {
+        "id": 116,
+        "code": "JOUR 201",
+        "title": "News Writing",
+        "department": "JOUR",
+        "instructor": "Prof. Miller",
+        "time": "MWF 11:00-11:50 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 22,
+        "description": "Advanced news writing techniques and journalistic style."
+      },
+      {
+        "id": 117,
+        "code": "JOUR 210",
+        "title": "Digital Media Production",
+        "department": "JOUR",
+        "instructor": "Dr. Green",
+        "time": "TTh 2:30-4:00 PM",
+        "credits": 3,
+        "spots": 15,
+        "maxSpots": 20,
+        "description": "Video production, podcasting, and multimedia storytelling."
+      },
+      {
+        "id": 118,
+        "code": "COMM 201",
+        "title": "Interpersonal Communication",
+        "department": "COMM",
+        "instructor": "Prof. Davis",
+        "time": "MWF 10:00-10:50 AM",
+        "credits": 3,
+        "spots": 24,
+        "maxSpots": 30,
+        "description": "Communication theory and practice in personal and professional relationships."
+      },
+      {
+        "id": 119,
+        "code": "COMM 210",
+        "title": "Mass Communication",
+        "department": "COMM",
+        "instructor": "Dr. Lee",
+        "time": "TTh 11:30-1:00 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 35,
+        "description": "Media effects, audience analysis, and communication technologies."
+      },
+      {
+        "id": 120,
+        "code": "KINE 201",
+        "title": "Exercise Physiology",
+        "department": "KINE",
+        "instructor": "Dr. Johnson",
+        "time": "MWF 9:00-9:50 AM",
+        "credits": 3,
+        "spots": 18,
+        "maxSpots": 25,
+        "description": "Physiological responses to exercise and training adaptations."
+      },
+      {
+        "id": 121,
+        "code": "KINE 210",
+        "title": "Biomechanics",
+        "department": "KINE",
+        "instructor": "Prof. Wong",
+        "time": "TTh 10:00-11:30 AM",
+        "credits": 3,
+        "spots": 14,
+        "maxSpots": 22,
+        "description": "Mechanical principles applied to human movement and sports performance."
+      },
+      {
+        "id": 122,
+        "code": "ANTH 201",
+        "title": "Archaeology",
+        "department": "ANTH",
+        "instructor": "Dr. Rodriguez",
+        "time": "MWF 1:00-1:50 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 28,
+        "description": "Archaeological methods, fieldwork techniques, and prehistoric cultures."
+      },
+      {
+        "id": 123,
+        "code": "ANTH 210",
+        "title": "Biological Anthropology",
+        "department": "ANTH",
+        "instructor": "Prof. Harris",
+        "time": "TTh 2:00-3:30 PM",
+        "credits": 3,
+        "spots": 20,
+        "maxSpots": 30,
+        "description": "Human evolution, primatology, and biological variation."
+      },
+      {
+        "id": 124,
+        "code": "GEOL 201",
+        "title": "Mineralogy",
+        "department": "GEOL",
+        "instructor": "Dr. Stone",
+        "time": "MWF 11:00-11:50 AM",
+        "credits": 4,
+        "spots": 16,
+        "maxSpots": 24,
+        "description": "Crystal structure, mineral identification, and optical properties."
+      },
+      {
+        "id": 125,
+        "code": "GEOL 210",
+        "title": "Petrology",
+        "department": "GEOL",
+        "instructor": "Prof. Rock",
+        "time": "TTh 1:00-2:30 PM",
+        "credits": 4,
+        "spots": 0,
+        "maxSpots": 20,
+        "description": "Origin, composition, and classification of igneous, sedimentary, and metamorphic rocks."
+      },
+      {
+        "id": 126,
+        "code": "ENVS 201",
+        "title": "Environmental Chemistry",
+        "department": "ENVS",
+        "instructor": "Dr. Waters",
+        "time": "MWF 2:00-2:50 PM",
+        "credits": 4,
+        "spots": 22,
+        "maxSpots": 30,
+        "description": "Chemical processes in air, water, and soil environments."
+      },
+      {
+        "id": 127,
+        "code": "ENVS 210",
+        "title": "Environmental Policy",
+        "department": "ENVS",
+        "instructor": "Prof. Green",
+        "time": "TTh 11:00-12:30 PM",
+        "credits": 3,
+        "spots": 18,
+        "maxSpots": 25,
+        "description": "Environmental law, regulation, and policy analysis."
+      },
+      {
+        "id": 128,
+        "code": "ASTR 201",
+        "title": "Astrophysics",
+        "department": "ASTR",
+        "instructor": "Dr. Stellar",
+        "time": "MWF 10:00-10:50 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 20,
+        "description": "Stellar evolution, galactic structure, and cosmological models."
+      },
+      {
+        "id": 129,
+        "code": "ASTR 210",
+        "title": "Planetary Science",
+        "department": "ASTR",
+        "instructor": "Prof. Cosmos",
+        "time": "TTh 3:30-5:00 PM",
+        "credits": 3,
+        "spots": 15,
+        "maxSpots": 25,
+        "description": "Solar system formation, planetary atmospheres, and astrobiology."
+      },
+      {
+        "id": 130,
+        "code": "THEA 201",
+        "title": "Acting I",
+        "department": "THEA",
+        "instructor": "Prof. Stage",
+        "time": "MWF 3:00-4:50 PM",
+        "credits": 3,
+        "spots": 12,
+        "maxSpots": 18,
+        "description": "Basic acting techniques, character development, and scene study."
+      },
+      {
+        "id": 131,
+        "code": "THEA 210",
+        "title": "Stage Design",
+        "department": "THEA",
+        "instructor": "Dr. Drama",
+        "time": "TTh 1:00-2:30 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 15,
+        "description": "Set design, lighting, and costume design for theatrical productions."
+      },
+      {
+        "id": 132,
+        "code": "MUSC 201",
+        "title": "Music Theory I",
+        "department": "MUSC",
+        "instructor": "Prof. Note",
+        "time": "MWF 9:00-9:50 AM",
+        "credits": 3,
+        "spots": 20,
+        "maxSpots": 25,
+        "description": "Harmony, voice leading, and analysis of tonal music."
+      },
+      {
+        "id": 133,
+        "code": "MUSC 210",
+        "title": "Music History",
+        "department": "MUSC",
+        "instructor": "Dr. Melody",
+        "time": "TTh 10:00-11:30 AM",
+        "credits": 3,
+        "spots": 16,
+        "maxSpots": 30,
+        "description": "Survey of Western classical music from medieval to contemporary periods."
+      },
+      {
+        "id": 134,
+        "code": "ART 201",
+        "title": "Drawing I",
+        "department": "ART",
+        "instructor": "Prof. Sketch",
+        "time": "MWF 1:00-2:50 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 20,
+        "description": "Fundamental drawing techniques using various media and subjects."
+      },
+      {
+        "id": 135,
+        "code": "ART 210",
+        "title": "Painting I",
+        "department": "ART",
+        "instructor": "Dr. Canvas",
+        "time": "TTh 2:00-4:50 PM",
+        "credits": 3,
+        "spots": 14,
+        "maxSpots": 18,
+        "description": "Introduction to oil and acrylic painting techniques and color theory."
+      },
+      {
+        "id": 136,
+        "code": "PHIL 201",
+        "title": "Ethics",
+        "department": "PHIL",
+        "instructor": "Prof. Virtue",
+        "time": "MWF 11:00-11:50 AM",
+        "credits": 3,
+        "spots": 22,
+        "maxSpots": 28,
+        "description": "Moral philosophy, ethical theories, and contemporary moral issues."
+      },
+      {
+        "id": 137,
+        "code": "PHIL 210",
+        "title": "Logic",
+        "department": "PHIL",
+        "instructor": "Dr. Reason",
+        "time": "TTh 9:00-10:30 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 25,
+        "description": "Formal logic, argumentation, and critical thinking skills."
+      },
+      {
+        "id": 138,
+        "code": "RELI 201",
+        "title": "Biblical Studies",
+        "department": "RELI",
+        "instructor": "Prof. Scripture",
+        "time": "MWF 12:00-12:50 PM",
+        "credits": 3,
+        "spots": 18,
+        "maxSpots": 30,
+        "description": "Historical and literary analysis of biblical texts and contexts."
+      },
+      {
+        "id": 139,
+        "code": "RELI 210",
+        "title": "Comparative Religion",
+        "department": "RELI",
+        "instructor": "Dr. Faith",
+        "time": "TTh 1:30-3:00 PM",
+        "credits": 3,
+        "spots": 24,
+        "maxSpots": 32,
+        "description": "Comparative study of religious beliefs, practices, and institutions."
+      },
+      {
+        "id": 140,
+        "code": "CRIM 201",
+        "title": "Criminal Law",
+        "department": "CRIM",
+        "instructor": "Prof. Justice",
+        "time": "MWF 2:00-2:50 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 35,
+        "description": "Legal principles, court procedures, and criminal justice system."
+      },
+      {
+        "id": 141,
+        "code": "CRIM 210",
+        "title": "Forensic Science",
+        "department": "CRIM",
+        "instructor": "Dr. Evidence",
+        "time": "TTh 10:30-12:00 PM",
+        "credits": 3,
+        "spots": 20,
+        "maxSpots": 28,
+        "description": "Scientific methods in criminal investigation and evidence analysis."
+      },
+      {
+        "id": 142,
+        "code": "GEOG 201",
+        "title": "Human Geography",
+        "department": "GEOG",
+        "instructor": "Prof. Map",
+        "time": "MWF 10:00-10:50 AM",
+        "credits": 3,
+        "spots": 26,
+        "maxSpots": 35,
+        "description": "Population, urbanization, and cultural landscapes."
+      },
+      {
+        "id": 143,
+        "code": "GEOG 210",
+        "title": "GIS and Remote Sensing",
+        "department": "GEOG",
+        "instructor": "Dr. Spatial",
+        "time": "TTh 2:30-4:00 PM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 22,
+        "description": "Geographic information systems and satellite imagery analysis."
+      },
+      {
+        "id": 144,
+        "code": "STAT 201",
+        "title": "Business Statistics",
+        "department": "STAT",
+        "instructor": "Prof. Data",
+        "time": "MWF 1:00-1:50 PM",
+        "credits": 3,
+        "spots": 28,
+        "maxSpots": 40,
+        "description": "Statistical methods for business decision-making and data analysis."
+      },
+      {
+        "id": 145,
+        "code": "STAT 210",
+        "title": "Biostatistics",
+        "department": "STAT",
+        "instructor": "Dr. Sample",
+        "time": "TTh 11:00-12:30 PM",
+        "credits": 3,
+        "spots": 16,
+        "maxSpots": 25,
+        "description": "Statistical methods for biological and health sciences research."
+      },
+      {
+        "id": 146,
+        "code": "SWRK 201",
+        "title": "Human Behavior",
+        "department": "SWRK",
+        "instructor": "Prof. Helper",
+        "time": "MWF 11:00-11:50 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 28,
+        "description": "Individual and family development across the lifespan."
+      },
+      {
+        "id": 147,
+        "code": "SWRK 210",
+        "title": "Social Policy",
+        "department": "SWRK",
+        "instructor": "Dr. Advocate",
+        "time": "TTh 1:00-2:30 PM",
+        "credits": 3,
+        "spots": 22,
+        "maxSpots": 30,
+        "description": "Social welfare systems, policy analysis, and advocacy methods."
+      },
+      {
+        "id": 148,
+        "code": "NUTR 201",
+        "title": "Sports Nutrition",
+        "department": "NUTR",
+        "instructor": "Prof. Fuel",
+        "time": "MWF 2:00-2:50 PM",
+        "credits": 3,
+        "spots": 18,
+        "maxSpots": 25,
+        "description": "Nutritional strategies for athletic performance and recovery."
+      },
+      {
+        "id": 149,
+        "code": "NUTR 210",
+        "title": "Clinical Nutrition",
+        "department": "NUTR",
+        "instructor": "Dr. Wellness",
+        "time": "TTh 9:30-11:00 AM",
+        "credits": 3,
+        "spots": 0,
+        "maxSpots": 20,
+        "description": "Medical nutrition therapy and therapeutic diets for disease management."
+      },
+      {
+        "id": 150,
+        "code": "FILM 201",
+        "title": "Film Production",
+        "department": "FILM",
+        "instructor": "Prof. Director",
+        "time": "MWF 3:00-5:50 PM",
+        "credits": 4,
+        "spots": 10,
+        "maxSpots": 16,
+        "description": "Hands-on filmmaking including cinematography, editing, and sound design."
+      }
+];
+
+        let registeredCourses = [];
+        let currentCourse = null;
+
+        // Load data from localStorage on page load
+        function loadFromStorage() {
+            try {
+                const savedCourses = localStorage.getItem('registeredCourses');
+                const savedCourseData = localStorage.getItem('courseData');
+                
+                if (savedCourses) {
+                    registeredCourses = JSON.parse(savedCourses);
+                }
+                
+                if (savedCourseData) {
+                    const savedData = JSON.parse(savedCourseData);
+                    // Update course spots from saved data
+                    savedData.forEach(savedCourse => {
+                        const courseIndex = courses.findIndex(c => c.id === savedCourse.id);
+                        if (courseIndex !== -1) {
+                            courses[courseIndex].spots = savedCourse.spots;
+                        }
+                    });
+                }
+            } catch (error) {
+                console.log('Error loading from localStorage:', error);
+                registeredCourses = [];
+            }
+        }
+
+        // Save data to localStorage
+        function saveToStorage() {
+            try {
+                localStorage.setItem('registeredCourses', JSON.stringify(registeredCourses));
+                localStorage.setItem('courseData', JSON.stringify(courses));
+            } catch (error) {
+                console.log('Error saving to localStorage:', error);
+            }
+        }
+
+        // Log display functions
+        function displayLogs(logs, containerId) {
+            if (!logs || logs.length === 0) return;
+            
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const logContainer = document.createElement('div');
+            logContainer.className = 'log-container';
+            
+            const logHeader = document.createElement('div');
+            logHeader.className = 'log-header';
+            logHeader.innerHTML = `
+                <span>🔍 System Logs (${logs.length} entries)</span>
+                <button class="log-toggle" onclick="toggleLogs('${containerId}')">Hide</button>
+            `;
+            
+            const logContent = document.createElement('div');
+            logContent.className = 'log-content';
+            logContent.id = `${containerId}_content`;
+            
+            logs.forEach(log => {
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry ${log.level.toLowerCase()}`;
+                logEntry.innerHTML = `
+                    <span class="log-timestamp">[${log.timestamp}]</span>
+                    <span class="log-level">${log.level}:</span>
+                    <span class="log-message">${log.message}</span>
+                `;
+                logContent.appendChild(logEntry);
+            });
+            
+            logContainer.appendChild(logHeader);
+            logContainer.appendChild(logContent);
+            container.appendChild(logContainer);
+            
+            // Auto-scroll to bottom of logs
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function toggleLogs(containerId) {
+            const content = document.getElementById(`${containerId}_content`);
+            const toggle = document.querySelector(`#${containerId} .log-toggle`);
+            
+            if (content && toggle) {
+                content.classList.toggle('collapsed');
+                toggle.textContent = content.classList.contains('collapsed') ? 'Show' : 'Hide';
+            }
+        }
+
+        function clearLogs(containerId) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                const logContainers = container.querySelectorAll('.log-container');
+                logContainers.forEach(log => log.remove());
+            }
+        }
+
+        function showPage(pageId) {
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Find the correct nav button based on pageId
+                const navButtons = document.querySelectorAll('.nav-btn');
+                if (pageId === 'search') navButtons[0].classList.add('active');
+                if (pageId === 'schedule') navButtons[1].classList.add('active');
+            }
+
+            // Show page
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            if (pageId === 'schedule') {
+                updateSchedule();
+            }
+        }
+
+        function renderCourses(coursesToRender = courses) {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = '';
+
+            coursesToRender.forEach(course => {
+                const isRegistered = registeredCourses.some(c => c.id === course.id);
+                const isFull = course.spots === 0;
+                
+                const courseCard = document.createElement('div');
+                courseCard.className = 'course-card';
+                courseCard.innerHTML = `
+                    <div class="course-code">${course.code}</div>
+                    <h3 class="course-title">${course.title}</h3>
+                    <div class="course-details">
+                        <strong>Instructor:</strong> ${course.instructor}<br>
+                        <strong>Time:</strong> ${course.time}
+                    </div>
+                    <div class="course-info">
+                        <span class="credits">${course.credits} Credits</span>
+                        <span class="spots ${course.spots <= 5 ? 'limited' : ''}">${course.spots}/${course.maxSpots} spots</span>
+                    </div>
+                    <button class="course-btn" 
+                            onclick="openRegistration(${course.id})" 
+                            ${isRegistered || isFull ? 'disabled' : ''}>
+                        ${isRegistered ? 'Already Registered' : isFull ? 'Course Full' : 'View Details'}
+                    </button>
+                `;
+                grid.appendChild(courseCard);
+            });
+        }
+
+        function openRegistration(courseId) {
+            currentCourse = courses.find(c => c.id === courseId);
+            const content = document.getElementById('registrationContent');
+            const isRegistered = registeredCourses.some(c => c.id === courseId);
+            
+            content.innerHTML = `
+                <div class="course-header">
+                    <div class="course-code">${currentCourse.code}</div>
+                    <h2 class="course-title">${currentCourse.title}</h2>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <h3 style="margin-bottom: 1rem; color: #2c3e50;">Course Description</h3>
+                        <p style="line-height: 1.6; color: #666; margin-bottom: 2rem;">${currentCourse.description}</p>
+                        
+                        <h3 style="margin-bottom: 1rem; color: #2c3e50;">Course Details</h3>
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+                            <p><strong>Instructor:</strong> ${currentCourse.instructor}</p>
+                            <p><strong>Schedule:</strong> ${currentCourse.time}</p>
+                            <p><strong>Credits:</strong> ${currentCourse.credits}</p>
+                            <p><strong>Available Spots:</strong> ${currentCourse.spots}/${currentCourse.maxSpots}</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white; padding: 1.5rem; border-radius: 15px; text-align: center;">
+                            <h3 style="margin-bottom: 1rem;">Registration</h3>
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">${currentCourse.credits}</div>
+                            <div style="opacity: 0.9;">Credit Hours</div>
+                        </div>
+                        
+                        <button class="register-btn" 
+                                onclick="registerCourse()" 
+                                ${isRegistered || currentCourse.spots === 0 ? 'disabled' : ''}>
+                            ${isRegistered ? 'Already Registered' : currentCourse.spots === 0 ? 'Course Full' : 'Register for Course'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            showPage('registration');
+        }
+
+        function registerCourse() {
+            if (!currentCourse || registeredCourses.some(c => c.id === currentCourse.id)) {
+                return;
+            }
+
+            // Add to registered courses
+            registeredCourses.push({...currentCourse});
+            
+            // Decrease available spots
+            const courseIndex = courses.findIndex(c => c.id === currentCourse.id);
+            courses[courseIndex].spots = Math.max(0, courses[courseIndex].spots - 1);
+            
+            // Save to localStorage
+            saveToStorage();
+            
+            // Show success message
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Update the registration page
+            openRegistration(currentCourse.id);
+            
+            // Re-render courses to update availability
+            renderCourses(getFilteredCourses());
+        }
+
+        function dropCourse(courseId) {
+            const courseIndex = registeredCourses.findIndex(c => c.id === courseId);
+            if (courseIndex > -1) {
+                // Remove from registered courses
+                registeredCourses.splice(courseIndex, 1);
+                
+                // Increase available spots
+                const originalCourseIndex = courses.findIndex(c => c.id === courseId);
+                courses[originalCourseIndex].spots++;
+                
+                // Save to localStorage
+                saveToStorage();
+                
+                // Update displays
+                updateSchedule();
+                renderCourses(getFilteredCourses());
+            }
+        }
+
+        function updateSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            const emptyState = document.getElementById('emptySchedule');
+            const totalCreditsEl = document.getElementById('totalCredits');
+            
+            tbody.innerHTML = '';
+            
+            if (registeredCourses.length === 0) {
+                emptyState.style.display = 'block';
+                totalCreditsEl.textContent = 'Total Credits: 0';
+            } else {
+                emptyState.style.display = 'none';
+                let totalCredits = 0;
+                
+                registeredCourses.forEach(course => {
+                    totalCredits += course.credits;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${course.code}</strong></td>
+                        <td>${course.title}</td>
+                        <td>${course.instructor}</td>
+                        <td>${course.time}</td>
+                        <td>${course.credits}</td>
+                        <td><button class="drop-btn" onclick="dropCourse(${course.id})">Drop</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                totalCreditsEl.textContent = `Total Credits: ${totalCredits}`;
+            }
+        }
+
+        function getFilteredCourses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const deptFilter = document.getElementById('departmentFilter').value;
+            const creditsFilter = document.getElementById('creditsFilter').value;
+            
+            return courses.filter(course => {
+                const matchesSearch = course.title.toLowerCase().includes(searchTerm) || 
+                                    course.code.toLowerCase().includes(searchTerm) ||
+                                    course.instructor.toLowerCase().includes(searchTerm);
+                const matchesDept = !deptFilter || course.department === deptFilter;
+                const matchesCredits = !creditsFilter || course.credits.toString() === creditsFilter;
+                
+                return matchesSearch && matchesDept && matchesCredits;
+            });
+        }
+
+        // AI Planner Functions
+        function togglePlannerModal() {
+            const modal = document.getElementById('aiPlannerModal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+            if (modal.style.display === 'flex') {
+                document.getElementById('aiPlanOutput').innerHTML = '';
+            }
+        }
+
+        function generateAIPlan() {
+            const major = document.getElementById('aiMajor').value;
+            const difficulty = document.getElementById('aiDifficulty').value;
+            const distribution = document.getElementById('aiDistribution').value;
+            const interest = document.getElementById('aiInterest').value;
+            const goal = document.getElementById('aiGoal').value;
+
+            if (!major.trim()) {
+                alert('Please enter your major');
+                return;
+            }
+
+            const outputDiv = document.getElementById('aiPlanOutput');
+            outputDiv.innerHTML = '⏳ Generating plan with AI...';
+
+            // Clear any previous logs
+            clearLogs('aiPlanOutput');
+
+            // Debug: Log the request data
+            console.log('Sending request:', { major, distribution, difficulty, interest, goal });
+
+            fetch('/api/plan-courses', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({ major, distribution, difficulty, interest, goal })
+            })
+            .then(response => {
+              console.log('Response status:', response.status);
+              console.log('Response headers:', response.headers);
+              
+              // Check if response is actually JSON
+              const contentType = response.headers.get('content-type');
+              if (!contentType || !contentType.includes('application/json')) {
+                console.error('Response is not JSON, content-type:', contentType);
+                return response.text().then(text => {
+                  console.error('Response text:', text);
+                  throw new Error('Server returned non-JSON response: ' + text.substring(0, 200));
+                });
+              }
+              
+              return response.json();
+            })
+            .then(data => {
+              console.log('Received data:', data);
+              window.currentPlanData = data;
+              
+              // Display logs if available
+              if (data.logs && data.logs.length > 0) {
+                displayLogs(data.logs, 'aiPlanOutput');
+              }
+              
+              if (data.error) {
+                outputDiv.innerHTML += `<div style="color:red; padding: 1rem; background: #fee; border-radius: 5px; margin: 1rem 0;">
+                  <strong>Error:</strong> ${data.error}
+                </div>`;
+                return;
+              }
+              
+              outputDiv.innerHTML += `
+                <h3>📚 AI Recommended Courses</h3>
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin: 1rem 0;">
+                  ${data.recommendations.replace(/\n/g, "<br>")}
+                </div>
+                <div style="margin-top: 1.5rem;">
+                  <label for="selectedCourseInline">Select Preferred Course Schedule:</label><br>
+                  <input type="text" id="selectedCourseInline" class="search-input" placeholder="e.g. Schedule 1" />
+                  <button class="course-btn" onclick="inlineSubmit()" style="margin-left: 0.5rem;">Register Selected Schedule</button>
+                </div>
+              `;
+            })
+            .catch(error => {
+              console.error('Fetch error:', error);
+              outputDiv.innerHTML += `<div style="color:red; padding: 1rem; background: #fee; border-radius: 5px; margin: 1rem 0;">
+                <strong>Error:</strong> ${error.message}
+              </div>`;
+            });
+        }
+
+        function inlineSubmit() {
+            registerSelectedSchedule();
+        }
+
+        function registerSelectedSchedule() {
+            const selectedSchedule = document.getElementById('selectedCourseInline').value.trim();
+            const outputDiv = document.getElementById('aiPlanOutput');
+            
+            if (!selectedSchedule) {
+                alert('Please enter which schedule you prefer (e.g., "Schedule 1")');
+                return;
+            }
+
+            if (!window.currentPlanData) {
+                outputDiv.innerHTML += '<p style="color:red;">Error: Plan data not found. Please generate a plan first.</p>';
+                return;
+            }
+
+            // Add loading message
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'registrationLoading';
+            loadingDiv.style.cssText = 'margin-top: 1rem; padding: 1rem; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;';
+            loadingDiv.innerHTML = '⏳ Processing registration for your selected schedule...';
+            outputDiv.appendChild(loadingDiv);
+
+            // Get user preferences for the backend call
+            const major = document.getElementById('aiMajor').value;
+            const difficulty = document.getElementById('aiDifficulty').value;
+            const distribution = document.getElementById('aiDistribution').value;
+            const interest = document.getElementById('aiInterest').value;
+            const goal = document.getElementById('aiGoal').value;
+
+            // Call the backend registration endpoint
+            fetch('/api/register-schedule', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    major,
+                    difficulty,
+                    distribution,
+                    interest,
+                    goal,
+                    recommendations: window.currentPlanData.recommendations,
+                    selected_schedule: selectedSchedule
+                })
+            })
+            .then(response => {
+                console.log('Registration response status:', response.status);
+                
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                  console.error('Registration response is not JSON, content-type:', contentType);
+                  return response.text().then(text => {
+                    console.error('Registration response text:', text);
+                    throw new Error('Server returned non-JSON response: ' + text.substring(0, 200));
+                  });
+                }
+                
+                return response.json();
+            })
+            .then(data => {
+                const loadingElement = document.getElementById('registrationLoading');
+                if (loadingElement) {
+                    loadingElement.remove();
+                }
+
+                // Display logs if available
+                if (data.logs && data.logs.length > 0) {
+                    displayLogs(data.logs, 'aiPlanOutput');
+                }
+
+                if (data.error) {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.style.cssText = 'margin-top: 1rem; padding: 1rem; background: #f8d7da; border-radius: 8px; border-left: 4px solid #dc3545; color: #721c24;';
+                    errorDiv.innerHTML = `❌ Error: ${data.error}`;
+                    outputDiv.appendChild(errorDiv);
+                    return;
+                }
+
+                // Parse the registration result to update local course data
+                updateLocalCourseData(data.registration_result);
+
+                const resultDiv = document.createElement('div');
+                resultDiv.style.cssText = 'margin-top: 1rem; padding: 1.5rem; background: #d4edda; border-radius: 8px; border-left: 4px solid #28a745;';
+                resultDiv.innerHTML = `
+                    <h4 style="color: #155724; margin-bottom: 1rem;">✅ Registration Complete!</h4>
+                    <div style="color: #155724; background: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+                        ${data.registration_result.replace(/\n/g, "<br>")}
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button class="course-btn" onclick="closeModalAndRefresh()" style="background: #28a745;">
+                            📅 View My Updated Schedule
+                        </button>
+                    </div>
+                `;
+                outputDiv.appendChild(resultDiv);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const loadingElement = document.getElementById('registrationLoading');
+                if (loadingElement) {
+                    loadingElement.remove();
+                }
+                
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'margin-top: 1rem; padding: 1rem; background: #f8d7da; border-radius: 8px; border-left: 4px solid #dc3545; color: #721c24;';
+                errorDiv.innerHTML = '❌ Error communicating with registration system. Please try again.';
+                outputDiv.appendChild(errorDiv);
+            });
+        }
+
+        function updateLocalCourseData(registrationResult) {
+            // Extract course codes from the registration result
+            const courseCodePattern = /([A-Z]{2,4}\s\d{3})/g;
+            const registeredCodes = registrationResult.match(courseCodePattern) || [];
+            
+            registeredCodes.forEach(code => {
+                const course = courses.find(c => c.code === code);
+                if (course && !registeredCourses.some(c => c.id === course.id)) {
+                    // Add to registered courses
+                    registeredCourses.push({...course});
+                    
+                    // Decrease available spots
+                    const courseIndex = courses.findIndex(c => c.id === course.id);
+                    if (courseIndex !== -1) {
+                        courses[courseIndex].spots = Math.max(0, courses[courseIndex].spots - 1);
+                    }
+                }
+            });
+            
+            // Save to localStorage
+            saveToStorage();
+        }
+        
+        function closeModalAndRefresh() {
+            // Close the modal
+            togglePlannerModal();
+            
+            // Switch to schedule page to show updated schedule
+            showPage('schedule');
+            
+            // Refresh the courses display and schedule
+            renderCourses(getFilteredCourses());
+            updateSchedule();
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', () => {
+            renderCourses(getFilteredCourses());
+        });
+
+        document.getElementById('departmentFilter').addEventListener('change', () => {
+            renderCourses(getFilteredCourses());
+        });
+
+        document.getElementById('creditsFilter').addEventListener('change', () => {
+            renderCourses(getFilteredCourses());
+        });
+
+        // Reset all data (useful for testing)
+        function resetData() {
+            if (confirm('Are you sure you want to reset all registration data? This will clear your schedule and restore all course availability.')) {
+                registeredCourses = [];
+                
+                // Reset all course spots to original values
+                courses.forEach(course => {
+                    course.spots = course.maxSpots;
+                });
+                
+                localStorage.removeItem('registeredCourses');
+                localStorage.removeItem('courseData');
+                
+                renderCourses();
+                updateSchedule();
+                
+                alert('All data has been reset successfully!');
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            renderCourses();
+            updateSchedule();
+        });
+
+        // For immediate execution (since DOMContentLoaded may not fire in some environments)
+        loadFromStorage();
+        renderCourses();
+        updateSchedule();
+    </script>
+</body>
+</html>
